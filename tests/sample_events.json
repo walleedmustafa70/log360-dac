@@ -1,0 +1,13 @@
+[
+  {
+    "source": "suricata",
+    "event_type": "dns",
+    "query_name": "update.example.test",
+    "should_alert": false
+  },
+  {
+    "source": "opencanary",
+    "event_type": "smb_scan",
+    "should_alert": true
+  }
+]
