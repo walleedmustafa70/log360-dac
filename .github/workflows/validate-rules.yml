@@ -83,3 +83,11 @@ jobs:
             --rule rules/real/pfsense_blocked_ingress.yml \
             --tp tests/fixtures/pfsense/tp.jsonl \
             --tn tests/fixtures/pfsense/tn.jsonl
+
+      - name: Replay Cloudflare rule
+        if: hashFiles('rules/real/cloudflare_blocked_http.yml') != ''
+        run: |
+          python3 scripts/replay_rules.py \
+            --rule rules/real/cloudflare_blocked_http.yml \
+            --tp tests/fixtures/cloudflare/tp.jsonl \
+            --tn tests/fixtures/cloudflare/tn.jsonl
