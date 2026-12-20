@@ -1,0 +1,1 @@
+{"Source":"TechnitiumDNSServer","Device":"192.168.1.59","Message":"213 - - <182>1 2026-12-19T16:31:21.076774+00:00 technitium-dns TechnitiumDNSServer 213 - [meta timestamp=\"2026-12-19T16:31:21.076Z\"] clientIp=\"192.168.1.53\" protocol=\"Udp\" responseType=\"Cached\" rCode=\"NoError\" qName=\"speed.waleedmustafa.com\" qType=\"A\""}
