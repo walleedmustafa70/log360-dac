@@ -22,6 +22,11 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: python3 scripts/validate_rules.py rules
+      - name: Diff rules against PR base
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch origin "${{ github.base_ref }}" --depth=1
+          python3 scripts/diff_rules.py --base "origin/${{ github.base_ref }}" --head HEAD
       - name: Replay Technitium DNS rule
         if: hashFiles('rules/real/technitium_dns_blocked_burst.yml') != ''
         run: |
