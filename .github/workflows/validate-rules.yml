@@ -72,3 +72,6 @@ jobs:
             --rule rules/real/technitium_dns_blocked_burst.yml \
             --tp tests/fixtures/technitium/tp.jsonl \
             --tn tests/fixtures/technitium/tn.jsonl
+
+      - name: Validate detection rules
+        run: python3 scripts/validate_rules.py rules --sources-file mappings/log360_sources.yml
