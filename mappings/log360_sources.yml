@@ -1,0 +1,6 @@
+version: 1
+sources:
+  - technitium   # Log360 Source: TechnitiumDNSServer (192.168.1.59)
+  - pfsense      # Log360 Source: filterlog / pfSense
+  - suricata     # Log360 Source: suricata
+  - cloudflare   # Log360 Source: cloudflare-traffic (192.168.1.57)
