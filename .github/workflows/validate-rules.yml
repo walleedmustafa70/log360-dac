@@ -14,19 +14,57 @@ jobs:
   lint-and-validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r requirements.txt
-      - run: python3 scripts/validate_rules.py rules
-      - name: Diff rules against PR base
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Validate detection rules
+        run: python3 scripts/validate_rules.py rules
+
+      - name: Diff modified rules against PR base
         if: github.event_name == 'pull_request'
         run: |
           git fetch origin "${{ github.base_ref }}" --depth=1
-          python3 scripts/diff_rules.py --base "origin/${{ github.base_ref }}" --head HEAD
+          mkdir -p /tmp/rule-diff
+          CHANGED=$(git diff --name-only --diff-filter=AM "origin/${{ github.base_ref }}...HEAD" -- 'rules/**/*.yml' 'rules/**/*.yaml')
+          for file in $CHANGED; do
+            safe_name=$(echo "$file" | tr '/' '_')
+            git show "origin/${{ github.base_ref }}:$file" > "/tmp/rule-diff/before_${safe_name}" 2>/dev/null || echo "{}" > "/tmp/rule-diff/before_${safe_name}"
+            cp "$file" "/tmp/rule-diff/after_${safe_name}"
+            python3 - <<PY
+          import sys
+          sys.path.insert(0, "scripts")
+          from diff_rules import diff_rules, load_rules
+
+          def normalize_map(doc):
+              if not doc:
+                  return {}
+              if "id" in doc and isinstance(doc.get("query"), str):
+                  return {str(doc["id"]): doc}
+              return doc
+
+          before = normalize_map(load_rules("/tmp/rule-diff/before_${safe_name}"))
+          after = normalize_map(load_rules("/tmp/rule-diff/after_${safe_name}"))
+
+          blockers, warnings = diff_rules(before, after)
+          for w in warnings:
+              print(f"WARN: {w}")
+          for b in blockers:
+              print(f"BLOCK: {b}")
+          if blockers:
+              sys.exit(1)
+          PY
+          done
+
       - name: Replay Technitium DNS rule
         if: hashFiles('rules/real/technitium_dns_blocked_burst.yml') != ''
         run: |
