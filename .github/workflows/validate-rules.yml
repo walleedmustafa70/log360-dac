@@ -34,12 +34,13 @@ jobs:
       - name: Diff modified rules against PR base
         if: github.event_name == 'pull_request'
         run: |
-          git fetch origin "${{ github.base_ref }}" --depth=1
+          git fetch origin "${{ github.base_ref }}" --unshallow 2>/dev/null || git fetch origin "${{ github.base_ref }}"
+          BASE_SHA=$(git merge-base "origin/${{ github.base_ref }}" HEAD)
           mkdir -p /tmp/rule-diff
-          CHANGED=$(git diff --name-only --diff-filter=AM "origin/${{ github.base_ref }}...HEAD" -- 'rules/**/*.yml' 'rules/**/*.yaml')
+          CHANGED=$(git diff --name-only --diff-filter=AM "$BASE_SHA" HEAD -- 'rules/**/*.yml' 'rules/**/*.yaml')
           for file in $CHANGED; do
             safe_name=$(echo "$file" | tr '/' '_')
-            git show "origin/${{ github.base_ref }}:$file" > "/tmp/rule-diff/before_${safe_name}" 2>/dev/null || echo "{}" > "/tmp/rule-diff/before_${safe_name}"
+            git show "$BASE_SHA:$file" > "/tmp/rule-diff/before_${safe_name}" 2>/dev/null || echo "{}" > "/tmp/rule-diff/before_${safe_name}"
             cp "$file" "/tmp/rule-diff/after_${safe_name}"
             python3 - <<PY
           import sys
@@ -66,29 +67,12 @@ jobs:
           PY
           done
 
-      - name: Replay Technitium DNS rule
-        if: hashFiles('rules/real/technitium_dns_blocked_burst.yml') != ''
+      - name: Replay all real detection rules (auto-discovered)
         run: |
           python3 scripts/replay_rules.py \
-            --rule rules/real/technitium_dns_blocked_burst.yml \
-            --tp tests/fixtures/technitium/tp.jsonl \
-            --tn tests/fixtures/technitium/tn.jsonl
-
-      - name: Replay pfSense rule
-        if: hashFiles('rules/real/pfsense_blocked_ingress.yml') != ''
-        run: |
-          python3 scripts/replay_rules.py \
-            --rule rules/real/pfsense_blocked_ingress.yml \
-            --tp tests/fixtures/pfsense/tp.jsonl \
-            --tn tests/fixtures/pfsense/tn.jsonl
-
-      - name: Replay Cloudflare rule
-        if: hashFiles('rules/real/cloudflare_blocked_http.yml') != ''
-        run: |
-          python3 scripts/replay_rules.py \
-            --rule rules/real/cloudflare_blocked_http.yml \
-            --tp tests/fixtures/cloudflare/tp.jsonl \
-            --tn tests/fixtures/cloudflare/tn.jsonl
+            --rules-dir rules/real \
+            --fixtures-dir tests/fixtures \
+            --strict
 
   package-bundle:
     needs: lint-and-validate
