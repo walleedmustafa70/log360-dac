@@ -5,6 +5,7 @@ on:
     paths:
       - "rules/**"
       - "scripts/**"
+      - "tests/**"
       - ".github/workflows/validate-rules.yml"
   push:
     branches: [main]
@@ -14,8 +15,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: python3 scripts/validate_rules.py rules
+      - name: Replay Technitium DNS rule
+        if: hashFiles('rules/real/technitium_dns_blocked_burst.yml') != ''
+        run: |
+          python3 scripts/replay_rules.py \
+            --rule rules/real/technitium_dns_blocked_burst.yml \
+            --tp tests/fixtures/technitium/tp.jsonl \
+            --tn tests/fixtures/technitium/tn.jsonl
