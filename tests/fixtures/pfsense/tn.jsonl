@@ -1,0 +1,1 @@
+{"Source":"filterlog","Device":"192.168.1.1","Message":"<134>Dec 20 17:00:05 pfSense filterlog: 5,,,1000000100,igb0,match,pass,out,4,0x0,,64,54321,0,none,6,tcp,60,192.168.1.53,1.1.1.1,49221,443,0,S,112233,,65535,,mss"}
