@@ -1,0 +1,20 @@
+id: LOG360-DNS-001
+title: Technitium DNS Blocked NXDOMAIN Burst
+status: staging
+severity: medium
+owner: detection-engineering
+mitre_tactics:
+  - Discovery
+  - Command and Control
+source: technitium
+log360_mapping:
+  alert_profile: "DNS - Repeated Blocked NXDOMAIN"
+  severity_level: trouble
+  window_minutes: 5
+detection:
+  source: technitium
+  response_type: Blocked
+  rcode: NxDomain
+  threshold_count: 2
+query: |
+  source == "technitium" AND response_type == "Blocked" AND rcode == "NxDomain"
