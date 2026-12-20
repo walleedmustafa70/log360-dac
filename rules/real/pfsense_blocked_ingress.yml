@@ -1,0 +1,18 @@
+id: LOG360-FW-001
+title: pfSense Filterlog Blocked Traffic
+status: staging
+severity: medium
+owner: detection-engineering
+mitre_tactics:
+  - Initial Access
+  - Command and Control
+source: pfsense
+log360_mapping:
+  alert_profile: "Firewall - Repeated Blocked Traffic"
+  severity_level: trouble
+  window_minutes: 5
+detection:
+  source: pfsense_filterlog
+  action: block
+query: |
+  source == "pfsense_filterlog" AND action == "block"
