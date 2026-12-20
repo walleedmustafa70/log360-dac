@@ -1,0 +1,17 @@
+id: LOG360-CF-001
+title: Cloudflare Blocked HTTP Response
+status: staging
+severity: medium
+owner: detection-engineering
+mitre_tactics:
+  - Initial Access
+source: cloudflare
+log360_mapping:
+  alert_profile: "Cloudflare - Repeated 403 Responses"
+  severity_level: trouble
+  window_minutes: 5
+detection:
+  source: cloudflare
+  status: 403
+query: |
+  source == "cloudflare" AND status == 403
