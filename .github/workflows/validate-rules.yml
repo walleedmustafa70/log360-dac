@@ -6,6 +6,7 @@ on:
       - "rules/**"
       - "scripts/**"
       - "tests/**"
+      - "mappings/**"
       - ".github/workflows/validate-rules.yml"
   push:
     branches: [main]
@@ -28,7 +29,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Validate detection rules
-        run: python3 scripts/validate_rules.py rules
+        run: python3 scripts/validate_rules.py rules --sources-file mappings/log360_sources.yml
 
       - name: Diff modified rules against PR base
         if: github.event_name == 'pull_request'
@@ -73,9 +74,6 @@ jobs:
             --tp tests/fixtures/technitium/tp.jsonl \
             --tn tests/fixtures/technitium/tn.jsonl
 
-      - name: Validate detection rules
-        run: python3 scripts/validate_rules.py rules --sources-file mappings/log360_sources.yml
-
       - name: Replay pfSense rule
         if: hashFiles('rules/real/pfsense_blocked_ingress.yml') != ''
         run: |
@@ -91,3 +89,29 @@ jobs:
             --rule rules/real/cloudflare_blocked_http.yml \
             --tp tests/fixtures/cloudflare/tp.jsonl \
             --tn tests/fixtures/cloudflare/tn.jsonl
+
+  package-bundle:
+    needs: lint-and-validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build Log360 bundle
+        run: python3 scripts/build_bundle.py
+
+      - name: Upload deployment artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: log360-dac-bundle
+          path: dist/log360-bundle
+          retention-days: 30
