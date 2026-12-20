@@ -75,3 +75,11 @@ jobs:
 
       - name: Validate detection rules
         run: python3 scripts/validate_rules.py rules --sources-file mappings/log360_sources.yml
+
+      - name: Replay pfSense rule
+        if: hashFiles('rules/real/pfsense_blocked_ingress.yml') != ''
+        run: |
+          python3 scripts/replay_rules.py \
+            --rule rules/real/pfsense_blocked_ingress.yml \
+            --tp tests/fixtures/pfsense/tp.jsonl \
+            --tn tests/fixtures/pfsense/tn.jsonl
